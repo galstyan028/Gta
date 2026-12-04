@@ -1,0 +1,30 @@
+name: Gta iPhone check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and open iPhone Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f Tools/simulator.sh ]]; then
+            unzip -q Gta-iOS.zip -d unpacked
+            cd unpacked/Gta-iOS
+          fi
+          bash Tools/simulator.sh
+      - name: Save screenshots and compilation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gta-iPhone-check
+          path: |
+            results/
+            unpacked/Gta-iOS/results/
+          if-no-files-found: warn
+          retention-days: 7
